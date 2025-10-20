@@ -12,6 +12,12 @@
     return () => ++id;
   })();
 
+  /**
+   * Formats a time in milliseconds to a string hh:mm:ss.mmm or hh:mm:ss.
+   * @param {number} ms - Time in milliseconds.
+   * @param {boolean} [withMilliseconds=true] - Whether to include milliseconds.
+   * @returns {string} Formatted time string.
+   */
   function formatTime(ms, withMilliseconds = true) {
     try {
       const totalMs = Math.max(0, Math.floor(ms));
@@ -33,8 +39,16 @@
   }
 
   // --------------------------- Timer Classes ---------------------------
+  /**
+   * Stopwatch timer class.
+   */
   class Stopwatch {
-    constructor(id, label = '') {
+  /**
+   * Creates a new Stopwatch instance.
+   * @param {number} id - Unique identifier for the stopwatch.
+   * @param {string} [label] - Optional label for display.
+   */
+  constructor(id, label = '') {
       this.id = id;
       this.label = label || `Stopwatch #${id}`;
       this.startTimestamp = null;
@@ -45,7 +59,10 @@
       console.log(`[Stopwatch ${this.id}] created (label="${this.label}")`);
     }
 
-    start() {
+  /**
+   * Starts the stopwatch.
+   */
+  start() {
       try {
         if (this.running) {
           console.warn(`[Stopwatch ${this.id}] already running`);
@@ -60,7 +77,10 @@
       }
     }
 
-    pause() {
+  /**
+   * Pauses the stopwatch.
+   */
+  pause() {
       try {
         if (!this.running) return;
         const now = performance.now();
@@ -74,7 +94,10 @@
       }
     }
 
-    reset() {
+  /**
+   * Resets the stopwatch to zero.
+   */
+  reset() {
       try {
         this.startTimestamp = null;
         this.elapsedBefore = 0;
@@ -88,7 +111,11 @@
       }
     }
 
-    getElapsed() {
+  /**
+   * Gets the elapsed time in milliseconds.
+   * @returns {number} Elapsed time in ms.
+   */
+  getElapsed() {
       try {
         if (!this.running) return this.elapsedBefore;
         return this.elapsedBefore + (performance.now() - this.startTimestamp);
@@ -98,7 +125,11 @@
       }
     }
 
-    _loop() {
+  /**
+   * Internal loop for updating the stopwatch display.
+   * @private
+   */
+  _loop() {
       try {
         const step = () => {
           try {
@@ -115,7 +146,11 @@
       }
     }
 
-    _notify() {
+  /**
+   * Calls the onTick callback with the current elapsed time.
+   * @private
+   */
+  _notify() {
       try {
         if (typeof this.onTick === 'function') this.onTick(this.getElapsed());
       } catch (err) {
@@ -124,8 +159,17 @@
     }
   }
 
+  /**
+   * Countdown timer class.
+   */
   class Countdown {
-    constructor(id, durationMs, label = '') {
+  /**
+   * Creates a new Countdown instance.
+   * @param {number} id - Unique identifier for the countdown.
+   * @param {number} durationMs - Initial duration in milliseconds.
+   * @param {string} [label] - Optional label for display.
+   */
+  constructor(id, durationMs, label = '') {
       this.id = id;
       this.durationMs = Math.max(0, Math.floor(durationMs));
       this.remaining = this.durationMs;
@@ -138,7 +182,10 @@
       console.log(`[Countdown ${this.id}] created duration=${this.durationMs}ms label="${this.label}"`);
     }
 
-    start() {
+  /**
+   * Starts the countdown.
+   */
+  start() {
       try {
         if (this.running) {
           console.warn(`[Countdown ${this.id}] already running`);
@@ -154,7 +201,10 @@
       }
     }
 
-    pause() {
+  /**
+   * Pauses the countdown.
+   */
+  pause() {
       try {
         if (!this.running) return;
         this._updateRemaining();
@@ -168,7 +218,10 @@
       }
     }
 
-    reset() {
+  /**
+   * Resets the countdown to its initial duration.
+   */
+  reset() {
       try {
         this.remaining = this.durationMs;
         this.endTimestamp = null;
@@ -182,7 +235,11 @@
       }
     }
 
-    getRemaining() {
+  /**
+   * Gets the remaining time in milliseconds.
+   * @returns {number} Remaining time in ms.
+   */
+  getRemaining() {
       try {
         if (!this.running) return this.remaining;
         return Math.max(0, this.endTimestamp - performance.now());
@@ -192,7 +249,11 @@
       }
     }
 
-    _updateRemaining() {
+  /**
+   * Updates the remaining time based on current timestamp.
+   * @private
+   */
+  _updateRemaining() {
       try {
         this.remaining = this.getRemaining();
       } catch (err) {
@@ -200,7 +261,11 @@
       }
     }
 
-    _loop() {
+  /**
+   * Internal loop for updating the countdown display.
+   * @private
+   */
+  _loop() {
       try {
         const step = () => {
           try {
@@ -232,7 +297,11 @@
       }
     }
 
-    _notify() {
+  /**
+   * Calls the onTick callback with the current remaining time.
+   * @private
+   */
+  _notify() {
       try {
         if (typeof this.onTick === 'function') this.onTick(this.getRemaining());
       } catch (err) {
@@ -242,6 +311,10 @@
   }
 
   // --------------------------- UI Manager ---------------------------
+  /**
+   * UIManager handles all UI logic, event binding, and timer management for the stopwatch/countdown app.
+   * @namespace UIManager
+   */
   const UIManager = (function () {
     const stopwatches = new Map();
     const countdowns = new Map();
@@ -271,7 +344,6 @@
       clearLogsBtn: document.getElementById('clear-logs'),
       modeStopwatchesBtn: document.getElementById('mode-stopwatches'),
       modeCountdownsBtn: document.getElementById('mode-countdowns'),
-      modeSelector: document.getElementById('mode-selector'),
     };
 
     // ensure horizontal lists have flex behavior (append to right)
@@ -281,7 +353,10 @@
     // audio context for beep
     let audioContext = null;
 
-    function init() {
+  /**
+   * Initializes the UIManager and attaches event handlers.
+   */
+  function init() {
       try {
         console.log("[UIManager] init");
         attachEvents();
@@ -290,7 +365,11 @@
       }
     }
 
-    function attachEvents() {
+  /**
+   * Attaches event listeners to UI controls.
+   * @private
+   */
+  function attachEvents() {
       try {
         // mode selection handlers
         if (el.modeStopwatchesBtn) {
@@ -359,7 +438,11 @@
       }
     }
 
-    function enterApp(defaultView) {
+  /**
+   * Shows the main app UI for the selected mode.
+   * @param {string} defaultView - 'stopwatches' or 'countdowns'.
+   */
+  function enterApp(defaultView) {
       try {
         // hide selector, show main UI and navbar
         el.modeSelector?.classList.add('d-none');
@@ -372,7 +455,11 @@
       }
     }
 
-    function showView(view) {
+  /**
+   * Switches between stopwatch and countdown views.
+   * @param {string} view - 'stopwatches' or 'countdowns'.
+   */
+  function showView(view) {
       try {
         if (view === 'stopwatches') {
           el.stopwatchesView.classList.remove('d-none');
@@ -391,7 +478,10 @@
     }
 
     // ------------------- Creation / Rendering (append to RIGHT) -------------------
-    function createStopwatch() {
+  /**
+   * Creates a new stopwatch and adds it to the UI.
+   */
+  function createStopwatch() {
       try {
         const id = uid();
         // prompt for label (default)
@@ -420,7 +510,12 @@
       }
     }
 
-    function createCountdown(durationMs, label = '') {
+  /**
+   * Creates a new countdown timer and adds it to the UI.
+   * @param {number} durationMs - Duration in milliseconds.
+   * @param {string} [label] - Optional label for display.
+   */
+  function createCountdown(durationMs, label = '') {
       try {
         const id = uid();
         const cd = new Countdown(id, durationMs, label);
@@ -438,7 +533,13 @@
       }
     }
 
-    function renderStopwatchCard(id, sw) {
+  /**
+   * Renders a stopwatch card element for the UI.
+   * @param {number} id - Stopwatch ID.
+   * @param {Stopwatch} sw - Stopwatch instance.
+   * @returns {HTMLElement} Stopwatch card element.
+   */
+  function renderStopwatchCard(id, sw) {
       try {
         const col = document.createElement('div');
         col.className = 'col-auto'; // sizing handled by CSS flex
@@ -484,7 +585,13 @@
       }
     }
 
-    function renderCountdownCard(id, cd) {
+  /**
+   * Renders a countdown card element for the UI.
+   * @param {number} id - Countdown ID.
+   * @param {Countdown} cd - Countdown instance.
+   * @returns {HTMLElement} Countdown card element.
+   */
+  function renderCountdownCard(id, cd) {
       try {
         const col = document.createElement('div');
         col.className = 'col-auto';
@@ -531,7 +638,12 @@
     }
 
     // ------------------- Actions -------------------
-    function handleStopwatchAction(action, id) {
+  /**
+   * Handles stopwatch button actions (start, pause, reset, delete).
+   * @param {string} action - Action type.
+   * @param {number} id - Stopwatch ID.
+   */
+  function handleStopwatchAction(action, id) {
       try {
         const sw = stopwatches.get(id);
         if (!sw) {
@@ -563,7 +675,12 @@
       }
     }
 
-    function handleCountdownAction(action, id) {
+  /**
+   * Handles countdown button actions (start, pause, reset, delete).
+   * @param {string} action - Action type.
+   * @param {number} id - Countdown ID.
+   */
+  function handleCountdownAction(action, id) {
       try {
         const cd = countdowns.get(id);
         if (!cd) {
@@ -596,7 +713,12 @@
     }
 
     // ------------------- Render updates -------------------
-    function renderStopwatchTime(id, elapsed) {
+  /**
+   * Updates the stopwatch display with the current elapsed time.
+   * @param {number} id - Stopwatch ID.
+   * @param {number} elapsed - Elapsed time in ms.
+   */
+  function renderStopwatchTime(id, elapsed) {
       try {
         const elDisplay = document.getElementById(`sw-display-${id}`);
         if (!elDisplay) return;
@@ -606,7 +728,12 @@
       }
     }
 
-    function renderCountdownTime(id, remaining) {
+  /**
+   * Updates the countdown display with the current remaining time.
+   * @param {number} id - Countdown ID.
+   * @param {number} remaining - Remaining time in ms.
+   */
+  function renderCountdownTime(id, remaining) {
       try {
         const elDisplay = document.getElementById(`cd-display-${id}`);
         if (!elDisplay) return;
@@ -625,7 +752,11 @@
       }
     }
 
-    function removeCardById(displayId) {
+  /**
+   * Removes a timer card from the UI by display element ID.
+   * @param {string} displayId - Element ID of the timer display.
+   */
+  function removeCardById(displayId) {
       try {
         const elDisplay = document.getElementById(displayId);
         if (!elDisplay) return;
@@ -637,7 +768,11 @@
     }
 
     // ------------------- Countdown finish handling -------------------
-    function handleCountdownFinish(id) {
+  /**
+   * Handles countdown completion (shows toast, notification, plays sound).
+   * @param {number} id - Countdown ID.
+   */
+  function handleCountdownFinish(id) {
       try {
         const cd = countdowns.get(id);
         const title = cd ? (cd.label || `Countdown #${id}`) : `Countdown #${id}`;
@@ -663,7 +798,10 @@
     }
 
     // ------------------- Notifications & Audio -------------------
-    function requestNotificationPermission() {
+  /**
+   * Requests browser notification permission from the user.
+   */
+  function requestNotificationPermission() {
       try {
         if (!('Notification' in window)) {
           createSuccessToast("This browser does not support desktop notifications.", 3000);
@@ -685,7 +823,13 @@
      * Uses Bootstrap Toast component appended to #toast-container (overlay).
      * Toasts do not impact layout (they are position-fixed overlay).
      */
-    function createSuccessToast(message, delay = 5000) {
+  /**
+   * Shows a success toast overlay using Bootstrap Toast.
+   * @param {string} message - Message to display.
+   * @param {number} [delay=5000] - Duration in ms before auto-hide.
+   * @returns {bootstrap.Toast|undefined} Toast instance.
+   */
+  function createSuccessToast(message, delay = 5000) {
       try {
         const container = el.toastContainer || document.getElementById('toast-container') || document.body;
         const toastEl = document.createElement('div');
@@ -715,7 +859,10 @@
     /**
      * WebAudio beep
      */
-    function playAlertSound() {
+  /**
+   * Plays a beep sound using WebAudio API.
+   */
+  function playAlertSound() {
       try {
         try {
           if (!audioContext) {
@@ -757,7 +904,12 @@
     }
 
     // ------------------- Helpers -------------------
-    function escapeHtml(str) {
+  /**
+   * Escapes HTML special characters for safe rendering.
+   * @param {string} str - Input string.
+   * @returns {string} Escaped string.
+   */
+  function escapeHtml(str) {
       if (!str) return '';
       return String(str)
         .replaceAll('&', '&amp;')

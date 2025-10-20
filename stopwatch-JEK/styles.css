@@ -33,10 +33,10 @@ body {
 }
 
 .mode-panel:hover,
-.mode-panel:focus {
-  transform: translateY(-6px);
-  box-shadow: 0 12px 36px rgba(2,6,23,0.12);
-  outline: none;
+.mode-panel:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(13,110,253,.35), 0 12px 36px rgba(2,6,23,0.12);
 }
 
 .mode-icons {
